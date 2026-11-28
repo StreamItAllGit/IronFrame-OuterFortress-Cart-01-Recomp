@@ -6,7 +6,7 @@
 
 Clean-room `.NET 8.0` static recompilation cartridge module built on `reCart` and `reEngine`, preserving authentic `60.0988 Hz` gameplay with strictly opt-in modern enhancements.
 
-![Release](https://img.shields.io/github/v/release/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp?include_prereleases&style=flat) [![CI](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/actions/workflows/ci.yml/badge.svg)](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/actions/workflows/ci.yml) [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue?style=flat)](https://streamitallgit.github.io/IronFrame-OuterFortress-Cart-01-Recomp/) ![License](https://img.shields.io/badge/license-MIT-green?style=flat) ![Runtime](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat) ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey?style=flat)
+![Release](https://img.shields.io/github/v/release/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp?include_prereleases&style=flat) [![CI](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/actions/workflows/ci.yml/badge.svg)](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/actions/workflows/ci.yml) [![Docs](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/actions/workflows/pages.yml/badge.svg)](https://streamitallgit.github.io/IronFrame-OuterFortress-Cart-01-Recomp/) ![License](https://img.shields.io/github/license/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp?style=flat) ![Runtime](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat) ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey?style=flat)
 
 **Active Horizon (`v0.1.0` Shipped -> `v0.2.0` Next):** `██████████` **100% (`v0.1.0` Baseline Complete)** — targeting `v0.2.0` Multi-Scene Lockstep & Audio DSP
 
@@ -18,9 +18,17 @@ Clean-room `.NET 8.0` static recompilation cartridge module built on `reCart` an
 
 > **Beta (Pre-1.0):** `IronFrame OuterFortress (Cart) 01` (`ironframe-outerfortress-cart-01`, `v0.1.0`) is an active pre-1.0 clean-room static recompilation project targeting `v1.0.0` Windows desktop stability and `v2.0.0` cross-platform portability.
 
-**IronFrame OuterFortress (Cart) 01** is a slim, zero-asset static recompilation cartridge (`ironframe-outerfortress-cart-01`) for the `reCart` platform engine (`v0.1.3`) and `reEngine` suite host (`v0.6.2`). Generated from read-only hardware and decompilation schemas in the upstream `IronFrame-OuterFortress-Cart-01-Decomp` research archive, it lifts `499` game functions locally on the player's machine into `<dataDir>\cache\` from a legally owned cartridge dump placed inside `data\rom\`, shipping zero copyrighted ROM bytes, graphics, audio, or pre-compiled game assemblies.
+**IronFrame OuterFortress (Cart) 01** is a slim, zero-asset static recompilation cartridge (`ironframe-outerfortress-cart-01`, Catalog ID `NES-ME-USA`, `6502` `UNROM`) for the `reCart` platform engine (`v0.1.3`) and `reEngine` suite host (`v0.6.2`). Generated from read-only hardware and decompilation schemas in the upstream `IronFrame-OuterFortress-Cart-01-Decomp` research archive, it lifts `499` game functions locally on the player's machine into `<dataDir>\cache\` from a legally owned cartridge dump placed inside `data\rom\`, shipping zero copyrighted ROM bytes, graphics, audio, or pre-compiled game assemblies.
 
 > **Public Dev-Log & Showcase:** Derived from a clean-room `6502` decompilation and execution-lockstep study (`499` indexed functions across `8` `UNROM` banks, `37` entry anchors, `$C6B7` inline jump-table lifting across fixed/switchable banks, `17` bank trampolines, and `3` WRAM SoA watches), this module compiles and verifies `20,002`-step differential AOT execution (`mismatchedSteps=0`) against `reCart v0.1.3`'s reference oracle at `60.0988 Hz` default timing.
+
+```mermaid
+flowchart LR
+  BYO["Your .nes / .prg / .7z Dump"] --> Gate["SHA-256 Clean-Room Media Gate"]
+  Recomp[".recomp Recipe (499 Seeds, 0 ROM Bytes)"] --> AOT["Local AOT Cache (dataDir/cache)"]
+  Gate --> AOT
+  AOT --> Host["reCart + reEngine SDL3 Window (60.0988 Hz)"]
+```
 
 ## Key Features
 
@@ -40,10 +48,10 @@ Clean-room `.NET 8.0` static recompilation cartridge module built on `reCart` an
 
 ### Releases & Downloads
 
-Official signed packages are published on **GitHub Releases**:
-- **Online Setup:** `IronFrame-OuterFortress-Cart-01-Setup-v0.1.0-win-x64.exe` (downloads and SHA-256 verifies the Portable bundle, or auto-detects an adjacent / `--offline-bundle` verified archive)
-- **Offline Setup:** `IronFrame-OuterFortress-Cart-01-Offline-Setup-v0.1.0-win-x64.exe` (self-contained offline bundle with `reEngine` + `reCart` runtime installers)
-- **Portable Archive:** `IronFrame-OuterFortress-Cart-01-v0.1.0-win-x64-Portable.zip`
+Official signed packages are published on **[GitHub Releases (`v0.1.0`)](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/releases/tag/v0.1.0)**:
+- **Online Setup:** [`IronFrame-OuterFortress-Cart-01-Setup-v0.1.0-win-x64.exe`](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/releases/download/v0.1.0/IronFrame-OuterFortress-Cart-01-Setup-v0.1.0-win-x64.exe) (downloads and SHA-256 verifies the Portable bundle, or auto-detects an adjacent / `--offline-bundle` verified archive)
+- **Offline Setup:** [`IronFrame-OuterFortress-Cart-01-Offline-Setup-v0.1.0-win-x64.exe`](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/releases/download/v0.1.0/IronFrame-OuterFortress-Cart-01-Offline-Setup-v0.1.0-win-x64.exe) (self-contained offline bundle with `reEngine` + `reCart` runtime installers)
+- **Portable Archive:** [`IronFrame-OuterFortress-Cart-01-v0.1.0-win-x64-Portable.zip`](https://github.com/StreamItAllGit/IronFrame-OuterFortress-Cart-01-Recomp/releases/download/v0.1.0/IronFrame-OuterFortress-Cart-01-v0.1.0-win-x64-Portable.zip)
 
 ### Quick Try
 
