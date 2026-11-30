@@ -110,7 +110,7 @@ dotnet test Dev\IronFrameCart01.slnx -c Release /warnaserror
 
 ## Code Signing Policy
 
-- Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/), for official release installers and launcher executables published from this repository.
+- Release builds are currently signed locally, not by a public certificate authority, so Windows SmartScreen may show an "unknown publisher" prompt. Verify downloads against the `SHA256SUMS.txt` published with each release. Trusted organization code signing will be added once the publishing studio is formally established.
 - **Committers and maintainers:** Only project maintainers (`StreamItAll`) possess commit, release tag, and signing-workflow trigger privileges.
 - **Reviewers and contributors:** All pull requests and release inputs undergo deterministic build checks, zero-asset unit tests (`APP_ISOLATED_TEST=1`, `/warnaserror`), and maintainer review before release promotion.
 - **Privacy & clean-room policy:** Signed binaries contain zero telemetry, zero background startup services (`AllowAutoStart = false`), and zero copyrighted retail data; all user cartridge media stays strictly local in `data\rom\`.
