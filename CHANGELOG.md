@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Replaced silent `catch { }` blocks (`ERR-001`) in `EngineResolver.cs` and `LauncherCliAndContainment.cs` with `Trace.WriteLine` diagnostics (`50/50` unit tests passing with `0` warnings) and cleared duplicate `.git/refs/heads/main (1)` cloud-sync ref conflict.
+- Migrated outer repository layout onto the 4-file clean root standard (`README.md`, `CHANGELOG.md`, `LICENSE`, `active.state`) and `docs\` + OS-subfolder `Releases\` layout.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added

@@ -195,7 +195,10 @@ internal static class EngineResolver
                 if (!string.IsNullOrWhiteSpace(exeDir)) { roots.Add(Path.Combine(exeDir, "engines")); roots.Add(ReEngineBootstrapHelper.ResolveEnginesRootDir(exeDir)); }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.WriteLine($"[EngineResolver] Registry root probe skipped: {ex.Message}");
+        }
         foreach (string r in roots) yield return r;
     }
 
@@ -242,7 +245,11 @@ internal static class EngineResolver
 
     private static RecompPackageManifest LoadManifestOrDefault(string? path)
     {
-        if (!string.IsNullOrWhiteSpace(path) && File.Exists(path)) { try { return RecompPackageReader.Load(path).Manifest; } catch { } }
+        if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+        {
+            try { return RecompPackageReader.Load(path).Manifest; }
+            catch (Exception ex) { System.Diagnostics.Trace.WriteLine($"[EngineResolver] Default manifest fallback: {ex.Message}"); }
+        }
         return new RecompPackageManifest
         {
             SchemaVersion = 1, ModuleId = LauncherHelpText.ModuleId, Title = LauncherHelpText.DisplayTitle,

@@ -325,7 +325,14 @@ internal static class LauncherCliAndContainment
         controlsObj ??= new JsonObject { ["schemaVersion"] = 2, ["domain"] = "controls", ["profileMode"] = "modernPc", ["useGlobalFormatRules"] = true };
         string tmp = $"{controlsPath}.{Guid.NewGuid():N}.tmp";
         try { File.WriteAllText(tmp, controlsObj.ToJsonString(JsonWriteOpts), Utf8NoBom); File.Move(tmp, controlsPath, overwrite: false); }
-        finally { if (File.Exists(tmp)) { try { File.Delete(tmp); } catch { } } }
+        finally
+        {
+            if (File.Exists(tmp))
+            {
+                try { File.Delete(tmp); }
+                catch (Exception ex) { System.Diagnostics.Trace.WriteLine($"[Launcher] Temp cleanup deferred: {ex.Message}"); }
+            }
+        }
     }
 
     private static JsonObject LoadEmbeddedSettingsExample()
