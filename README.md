@@ -99,10 +99,10 @@ dotnet test Dev\IronFrameCart01.slnx -c Release /warnaserror
 ## Documentation
 
 - [Project Charter](Dev/docs/CHARTER.md) — Core identity, non-goals, and authentic-vs-enhanced principles
-- [Features](FEATURES.md) — Capability registry and implementation status
-- [Roadmap](ROADMAP.md) — Release milestones from `v0.1.0` to `v1.0.0` Gold and beyond
+- [Features](Dev/docs/FEATURES.md) — Capability registry and implementation status
+- [Roadmap](Dev/docs/ROADMAP.md) — Release milestones from `v0.1.0` to `v1.0.0` Gold and beyond
 - [Changelog](CHANGELOG.md) — Version history ledger
-- [Contributing](CONTRIBUTING.md) — Contribution guidelines and clean-room rules
+- [Contributing](.github/CONTRIBUTING.md) — Contribution guidelines and clean-room rules
 - [User Guide](Dev/docs/USER_GUIDE.md) — End-user setup, controls, and troubleshooting
 - [Architecture](Dev/docs/ARCHITECTURE.md) — System design, symbol index, and module boundaries
 - [Interfaces](Dev/docs/INTERFACES.md) — Contracts, CLI flags, and manifest schemas
@@ -117,6 +117,6 @@ dotnet test Dev\IronFrameCart01.slnx -c Release /warnaserror
 
 ## License & Legal
 
-Distributed under the **MIT License** ([LICENSE](LICENSE), `Copyright (c) 2026 StreamItAll`). See [SECURITY.md](SECURITY.md) for security boundaries and vulnerability reporting.
+Distributed under the **MIT License** ([LICENSE](LICENSE), `Copyright (c) 2026 StreamItAll`). See [SECURITY.md](.github/SECURITY.md) for security boundaries and vulnerability reporting.
 
 **BYO ROM & Non-Affiliation Notice:** This clean-room software project is developed independently and contains **zero** copyrighted game ROMs, graphics, audio, or scripts. It is built for **Metal Gear (NES, USA)** (`NES-ME-USA`); players must supply their own legally obtained cartridge dump inside `data\rom\`. *Metal Gear* is a trademark of Konami Digital Entertainment Co., Ltd., and *NES* / *Nintendo Entertainment System* are trademarks of Nintendo Co., Ltd. Neither trademark holder endorses or is affiliated with this project.

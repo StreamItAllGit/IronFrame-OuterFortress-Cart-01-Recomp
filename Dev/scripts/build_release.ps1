@@ -82,7 +82,7 @@ function Sanitize-Markdown([string]$Text) {
     $c = [regex]::Replace($c, '\[([^\]]+)\]\((?:(?:\.\.?[\\/])+)?(?:Dev|src|tests|docs|scripts|lib|assets)[\\/][^)]+\)', '$1')
     $c = [regex]::Replace($c, '`' + $fileUri + '[^`\r\n]+`|' + $fileUri + '\S+', '')
     $userEsc = if ([string]::IsNullOrWhiteSpace($env:USERNAME)) { "" } else { "|" + [regex]::Escape($env:USERNAME) }
-    $drop = "(?i)Dev[\\/](?:src|tests|docs|scripts|lib|assets)|SharedLibs[\\/]|audit_(?:installer|dossier)\.ps1|[CD]:[\\/](?:Projects|Users|Programs)|_DevBible|\bDev\s+Bible\b$userEsc"
+    $drop = "(?i)Dev[\\/](?:src|tests|docs|scripts|lib|assets)|_?SharedLibs[\\/]|audit_(?:installer|dossier)\.ps1|[CD]:[\\/](?:Projects|Users|Programs)|_DevBible|\bDev\s+Bible\b$userEsc"
     $lines = foreach ($line in ($c -split "\r?\n")) {
         $s = $line
         if ($s.TrimStart().StartsWith("|")) { $s = [regex]::Replace($s, '(?i)`?Dev[\\/](?:src|tests|docs|scripts|lib|assets)[\\/][^`|]*`?', 'IronFrame-OuterFortress-Cart-01 module') }
@@ -109,7 +109,7 @@ Distributed under the **MIT License** (``LICENSE``, Copyright (c) 2026 StreamItA
 function Assert-EndUserClean([string]$Path, [string]$Text) {
     $fileUri = 'file:' + '///'
     $userEsc = if ([string]::IsNullOrWhiteSpace($env:USERNAME)) { "" } else { "|" + [regex]::Escape($env:USERNAME) }
-    $m = [regex]::Match($Text, "(?i)$fileUri|Dev[\\/](?:src|tests|docs|scripts|lib|assets)|SharedLibs[\\/]|audit_(?:installer|dossier)\.ps1|[CD]:[\\/](?:Projects|Users|Programs)|_DevBible|\bDev\s+Bible\b|@(?:pland|dean|devv|inspecter|tessa|nora|milo|simon|julian|holly|rowan|coordinator|monitor|everyone)\b$userEsc")
+    $m = [regex]::Match($Text, "(?i)$fileUri|Dev[\\/](?:src|tests|docs|scripts|lib|assets)|_?SharedLibs[\\/]|audit_(?:installer|dossier)\.ps1|[CD]:[\\/](?:Projects|Users|Programs)|_DevBible|\bDev\s+Bible\b|@(?:pland|dean|devv|inspecter|tessa|nora|milo|simon|julian|holly|rowan|coordinator|monitor|everyone)\b$userEsc")
     if ($m.Success) { throw "End-user markdown leak in '$Path': '$($m.Value)'." }
 }
 
@@ -270,7 +270,7 @@ $payloadZip = Join-Path $workTemp "payload.zip"
     -p:EnableCompressionInSingleFile=true @detProps -o $onlineOut /warnaserror --disable-build-servers -p:UseSharedCompilation=false
 if ($LASTEXITCODE -ne 0) { throw "Online Setup publish failed ($LASTEXITCODE)" }
 
-$reEngineSetupSrc = if (-not [string]::IsNullOrWhiteSpace($env:REENGINE_SETUP_PATH)) { $env:REENGINE_SETUP_PATH } else { Join-Path $workspaceProjects "SharedLibs\reEngine\v0.6.2\reEngine-Setup-v0.6.2-win-x64.exe" }
+$reEngineSetupSrc = if (-not [string]::IsNullOrWhiteSpace($env:REENGINE_SETUP_PATH)) { $env:REENGINE_SETUP_PATH } else { Join-Path $workspaceProjects "_SharedLibs\reEngine\v0.6.2\reEngine-Setup-v0.6.2-win-x64.exe" }
 $reCartSetupSrc = if (-not [string]::IsNullOrWhiteSpace($env:RECART_SETUP_PATH)) { $env:RECART_SETUP_PATH } else { Join-Path $workspacePersonal "reCartOne\Releases\v0.1.3\reCart-Setup-v0.1.3-win-x64.exe" }
 $offlinePublishProps = @("-p:InstallerPayloadZip=$payloadZip")
 if (Test-Path -LiteralPath $reEngineSetupSrc) { $reGz = Join-Path $workTemp "reEngine-Setup.gz"; Compress-GzipFile $reEngineSetupSrc $reGz; $offlinePublishProps += "-p:ReEngineBootstrapGz=$reGz" }

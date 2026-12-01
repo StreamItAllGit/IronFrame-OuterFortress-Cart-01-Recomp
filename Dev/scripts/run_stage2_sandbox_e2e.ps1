@@ -32,7 +32,7 @@ if ([string]::IsNullOrWhiteSpace($Version)) { $Version = ([System.IO.File]::Read
 if ([string]::IsNullOrWhiteSpace($SnapshotDir)) { $SnapshotDir = Join-Path $env:TEMP ("mgr_stage2_snaps_" + $Version) }
 New-Item -ItemType Directory -Force $SnapshotDir | Out-Null
 
-$exeboxHelpers = if (-not [string]::IsNullOrWhiteSpace($env:EXEBOX_HELPERS_PATH)) { $env:EXEBOX_HELPERS_PATH } else { Join-Path $workspaceProjects "SharedLibs\Foundation\v0.5.5\tools\ExeboxStreamHelpers.ps1" }
+$exeboxHelpers = if (-not [string]::IsNullOrWhiteSpace($env:EXEBOX_HELPERS_PATH)) { $env:EXEBOX_HELPERS_PATH } else { Join-Path $workspaceProjects "_SharedLibs\Foundation\v0.5.5\tools\ExeboxStreamHelpers.ps1" }
 if (-not (Test-Path -LiteralPath $exeboxHelpers)) { throw "Missing ExeboxStreamHelpers.ps1 at $exeboxHelpers (override via EXEBOX_HELPERS_PATH)." }
 . $exeboxHelpers
 $stage2PrelaunchProbes = Join-Path $PSScriptRoot "Stage2PrelaunchProbes.ps1"
@@ -198,7 +198,7 @@ try {
         Write-Host "[S2-02] Publishing IronFrameTestAutomation=true Wizard binaries (-t:Rebuild,Publish) with Offline Full runtimes..."
         $autoOut = Join-Path $sandbox "auto_bins"; $instProj = Join-Path $devDir "src\IronFrameCart01.Installer\IronFrameCart01.Installer.csproj"
         $payloadZip = Join-Path $sandbox "payload.zip"; [System.IO.Compression.ZipFile]::CreateFromDirectory($buildsDir, $payloadZip, [System.IO.Compression.CompressionLevel]::Fastest, $false)
-        $reEngSrc = Join-Path $workspaceProjects "SharedLibs\reEngine\v0.6.2\reEngine-Setup-v0.6.2-win-x64.exe"
+        $reEngSrc = Join-Path $workspaceProjects "_SharedLibs\reEngine\v0.6.2\reEngine-Setup-v0.6.2-win-x64.exe"
         $reCartSrc = Join-Path $workspacePersonal "reCartOne\Releases\v0.1.3\reCart-Setup-v0.1.3-win-x64.exe"
         $offProps = @("-p:InstallerPayloadZip=$payloadZip")
         if (Test-Path -LiteralPath $reEngSrc) { $reGz = Join-Path $sandbox "reEngine.gz"; Compress-Gz $reEngSrc $reGz; $offProps += "-p:ReEngineBootstrapGz=$reGz" }
