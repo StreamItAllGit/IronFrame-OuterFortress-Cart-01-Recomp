@@ -271,10 +271,21 @@ $payloadZip = Join-Path $workTemp "payload.zip"
 if ($LASTEXITCODE -ne 0) { throw "Online Setup publish failed ($LASTEXITCODE)" }
 
 $reEngineSetupSrc = if (-not [string]::IsNullOrWhiteSpace($env:REENGINE_SETUP_PATH)) { $env:REENGINE_SETUP_PATH } else { Join-Path $workspaceProjects "_SharedLibs\reEngine\v0.6.2\reEngine-Setup-v0.6.2-win-x64.exe" }
+if (-not (Test-Path -LiteralPath $reEngineSetupSrc)) {
+    $reArch = Join-Path $workspaceProjects "_SharedLibs\reEngine\v0.6.2.7z"
+    if (Test-Path -LiteralPath $reArch) { $reExt = Join-Path $workTemp "reeng_ext"; New-Item -ItemType Directory -Force $reExt | Out-Null; Invoke-7z @("x", "-y", "-o$reExt", $reArch, "reEngine-Setup-v0.6.2-win-x64.exe"); $reEngineSetupSrc = Join-Path $reExt "reEngine-Setup-v0.6.2-win-x64.exe" }
+}
 $reCartSetupSrc = if (-not [string]::IsNullOrWhiteSpace($env:RECART_SETUP_PATH)) { $env:RECART_SETUP_PATH } else { Join-Path $workspacePersonal "reCartOne\Releases\v0.1.3\reCart-Setup-v0.1.3-win-x64.exe" }
-$offlinePublishProps = @("-p:InstallerPayloadZip=$payloadZip")
-if (Test-Path -LiteralPath $reEngineSetupSrc) { $reGz = Join-Path $workTemp "reEngine-Setup.gz"; Compress-GzipFile $reEngineSetupSrc $reGz; $offlinePublishProps += "-p:ReEngineBootstrapGz=$reGz" }
-if (Test-Path -LiteralPath $reCartSetupSrc) { $rcGz = Join-Path $workTemp "reCart-Setup.gz"; Compress-GzipFile $reCartSetupSrc $rcGz; $offlinePublishProps += "-p:ReCartBootstrapGz=$rcGz" }
+if (-not (Test-Path -LiteralPath $reCartSetupSrc)) {
+    foreach ($rcArch in @((Join-Path $workspacePersonal "reCartOne\Releases\v0.1.3.7z"), (Join-Path $workspacePersonal "reCartOne\Releases\reCart-v0.1.3-win-x64.7z"))) {
+        if (Test-Path -LiteralPath $rcArch) { $rcExt = Join-Path $workTemp "rcart_ext"; New-Item -ItemType Directory -Force $rcExt | Out-Null; Invoke-7z @("x", "-y", "-o$rcExt", $rcArch, "reCart-Setup-v0.1.3-win-x64.exe"); $cand = Join-Path $rcExt "reCart-Setup-v0.1.3-win-x64.exe"; if (Test-Path -LiteralPath $cand) { $reCartSetupSrc = $cand; break } }
+    }
+}
+if (-not (Test-Path -LiteralPath $reEngineSetupSrc)) { throw "Required reEngine bootstrap setup not found at '$reEngineSetupSrc'." }
+if (-not (Test-Path -LiteralPath $reCartSetupSrc)) { throw "Required reCart bootstrap setup not found at '$reCartSetupSrc'." }
+$reGz = Join-Path $workTemp "reEngine-Setup.gz"; Compress-GzipFile $reEngineSetupSrc $reGz
+$rcGz = Join-Path $workTemp "reCart-Setup.gz"; Compress-GzipFile $reCartSetupSrc $rcGz
+$offlinePublishProps = @("-p:InstallerPayloadZip=$payloadZip", "-p:ReEngineBootstrapGz=$reGz", "-p:ReCartBootstrapGz=$rcGz")
 
 & dotnet publish $instProj -c Release -r win-x64 --self-contained true -p:Version="$Version" -p:InstallerAssemblyName="$offlineAsm" `
     -p:InstallerManifestPath="$offlineManifest" @offlinePublishProps -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `

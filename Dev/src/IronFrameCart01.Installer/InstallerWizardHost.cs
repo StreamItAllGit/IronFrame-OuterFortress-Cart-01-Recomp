@@ -124,7 +124,11 @@ internal static class InstallerWizardHost
                 var resolvedTarget = new ResolvedInstallPaths(targetDir, chosenSuite, chosenSuite);
                 BootstrapOutcome boot = await InstallerBootstrapHelper.EnsureFullProfileBootstrappedAsync(
                     host, ctx, resolvedTarget, chosenProfile, chosenSuite, (pct, m) => reportProgress(pct, m), ct).ConfigureAwait(false);
-                if (!boot.Success) return new FoundationInstallResult(false, targetDir, string.Empty, 0, boot.Message, false);
+                if (!boot.Success)
+                {
+                    ctx.WriteLog("ERROR", boot.Message);
+                    return new FoundationInstallResult(false, targetDir, string.Empty, 0, boot.Message, false);
+                }
 
                 string dataDir = InstallerArgsAndContainment.ResolveEffectiveDataDir(host, ctx, targetDir);
                 using PreUpgradePreservationSnapshot? snapshot = InstallerSettingsAndRomPreserver.CapturePreUpgradeSnapshot(dataDir, ctx);
@@ -137,7 +141,11 @@ internal static class InstallerWizardHost
                     SecondaryInstallDir: boot.ReEngineInstallDir, SecondaryFlagName: "--reengine-dir", MigrateLegacy: false)
                 { OfflineBundlePath = effectiveOfflineBundle }, ct, msgProg).ConfigureAwait(false);
 
-                if (!op.Success) return new FoundationInstallResult(false, op.InstallDirectory, op.PayloadSha256, op.FileCount, op.Message, false);
+                if (!op.Success)
+                {
+                    ctx.WriteLog("ERROR", op.Message);
+                    return new FoundationInstallResult(false, op.InstallDirectory, op.PayloadSha256, op.FileCount, op.Message, false);
+                }
                 InstallerPathResolver.TryRepairLastInstallBaseDir(
                     ctx.Registry, op.InstallDirectory, ctx.IsSandboxActive ? ctx.Sandbox : SandboxResolution.Inactive, ctx.ShouldSuppressHostMutations);
                 string finalDataDir = string.IsNullOrWhiteSpace(host.DataDir) && string.IsNullOrWhiteSpace(ctx.DataDirectory)

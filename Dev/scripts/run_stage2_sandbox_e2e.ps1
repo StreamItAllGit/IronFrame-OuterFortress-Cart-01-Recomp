@@ -155,8 +155,11 @@ function Invoke-WizardAutomation([string]$ExePath, [string[]]$ExtraArgs, [string
         $done = $false; $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
         while ((Get-Date) -lt $deadline) {
             if ($proc.HasExited) { throw "Wizard exited during install ($($proc.ExitCode))" }
-            $b = Find-Node (Invoke-Api $port $tok "GET" "/v1/tree").data "Wizard_PrimaryButton"
+            $treeData = (Invoke-Api $port $tok "GET" "/v1/tree").data
+            $b = Find-Node $treeData "Wizard_PrimaryButton"
             if ($b -and $b.isEnabled -and ($b.text -in @("Finish", "Launch", "Close"))) { $done = $true; break }
+            $st = Find-Node $treeData "Wizard_StatusLabel"
+            if ($st -and $st.text -match '^(Error:|Setup failed:)') { throw "Wizard install failed for ${ExePath}: $($st.text)" }
             Start-Sleep -Milliseconds 250
         }
         if (-not $done) { throw "Wizard install timed out for $ExePath" }
@@ -170,6 +173,23 @@ function Invoke-WizardAutomation([string]$ExePath, [string[]]$ExtraArgs, [string
         Stop-ExeboxLiveVlcStream $streamProc
         if ($proc -and -not $proc.HasExited) { $proc.Kill(); $null = $proc.WaitForExit(3000) }
     }
+}
+
+function Resolve-BootstrapSetupExe([string]$Label, [string]$DirectPath, [string[]]$ArchiveCandidates, [string]$ExeLeafName, [string]$ExtractRoot) {
+    if (Test-Path -LiteralPath $DirectPath) { return $DirectPath }
+    $sevenZip = @("7z.exe", (Join-Path $env:ProgramFiles "7-Zip\7z.exe"), (Join-Path $workspacePersonal "reCartOne\Builds\v0.1.3\app\tools\7z.exe")) |
+        Where-Object { (Get-Command $_ -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    if ($sevenZip) {
+        foreach ($arch in $ArchiveCandidates) {
+            if (-not (Test-Path -LiteralPath $arch)) { continue }
+            $outDir = Join-Path $ExtractRoot ($Label + "_boot")
+            New-Item -ItemType Directory -Force $outDir | Out-Null
+            & $sevenZip "x" "-y" "-o$outDir" $arch $ExeLeafName | Out-Null
+            $extracted = Join-Path $outDir $ExeLeafName
+            if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $extracted)) { return $extracted }
+        }
+    }
+    throw "Required $Label bootstrap setup '$ExeLeafName' not found at '$DirectPath' or in archives ($($ArchiveCandidates -join ', '))."
 }
 
 function Compress-Gz([string]$Src, [string]$Dst) {
@@ -198,11 +218,11 @@ try {
         Write-Host "[S2-02] Publishing IronFrameTestAutomation=true Wizard binaries (-t:Rebuild,Publish) with Offline Full runtimes..."
         $autoOut = Join-Path $sandbox "auto_bins"; $instProj = Join-Path $devDir "src\IronFrameCart01.Installer\IronFrameCart01.Installer.csproj"
         $payloadZip = Join-Path $sandbox "payload.zip"; [System.IO.Compression.ZipFile]::CreateFromDirectory($buildsDir, $payloadZip, [System.IO.Compression.CompressionLevel]::Fastest, $false)
-        $reEngSrc = Join-Path $workspaceProjects "_SharedLibs\reEngine\v0.6.2\reEngine-Setup-v0.6.2-win-x64.exe"
-        $reCartSrc = Join-Path $workspacePersonal "reCartOne\Releases\v0.1.3\reCart-Setup-v0.1.3-win-x64.exe"
-        $offProps = @("-p:InstallerPayloadZip=$payloadZip")
-        if (Test-Path -LiteralPath $reEngSrc) { $reGz = Join-Path $sandbox "reEngine.gz"; Compress-Gz $reEngSrc $reGz; $offProps += "-p:ReEngineBootstrapGz=$reGz" }
-        if (Test-Path -LiteralPath $reCartSrc) { $rcGz = Join-Path $sandbox "reCart.gz"; Compress-Gz $reCartSrc $rcGz; $offProps += "-p:ReCartBootstrapGz=$rcGz" }
+        $reEngSrc = Resolve-BootstrapSetupExe "reEngine" (Join-Path $workspaceProjects "_SharedLibs\reEngine\v0.6.2\reEngine-Setup-v0.6.2-win-x64.exe") @((Join-Path $workspaceProjects "_SharedLibs\reEngine\v0.6.2.7z")) "reEngine-Setup-v0.6.2-win-x64.exe" $sandbox
+        $reCartSrc = Resolve-BootstrapSetupExe "reCart" (Join-Path $workspacePersonal "reCartOne\Releases\v0.1.3\reCart-Setup-v0.1.3-win-x64.exe") @((Join-Path $workspacePersonal "reCartOne\Releases\v0.1.3.7z"), (Join-Path $workspacePersonal "reCartOne\Releases\reCart-v0.1.3-win-x64.7z")) "reCart-Setup-v0.1.3-win-x64.exe" $sandbox
+        $reGz = Join-Path $sandbox "reEngine.gz"; Compress-Gz $reEngSrc $reGz
+        $rcGz = Join-Path $sandbox "reCart.gz"; Compress-Gz $reCartSrc $rcGz
+        $offProps = @("-p:InstallerPayloadZip=$payloadZip", "-p:ReEngineBootstrapGz=$reGz", "-p:ReCartBootstrapGz=$rcGz")
         $baseMf = Join-Path $devDir "Installer\installer.manifest.json"; $onMf = Join-Path $sandbox "on.manifest.json"; $offMf = Join-Path $sandbox "off.manifest.json"
         $pBytes = (Get-Item -LiteralPath $portableRel).Length; $pSha = (Get-FileHash -LiteralPath $portableRel -Algorithm SHA256).Hash.ToLowerInvariant()
         $obj = (Get-Content -LiteralPath $baseMf -Raw) | ConvertFrom-Json
