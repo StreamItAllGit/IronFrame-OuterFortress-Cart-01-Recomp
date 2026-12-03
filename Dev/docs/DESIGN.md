@@ -3,7 +3,7 @@
 - **Design Profile:** `PRESERVATION` (`RECOMP`)
 - **Current Shipped Baseline:** `v0.1.0` (`Implemented`)
 - **Active Target Horizon:** `v0.2.0` (`Locked for v0.2.0`)
-- **Charter & Roadmap Anchors:** [CHARTER.md](CHARTER.md) · [ROADMAP.md](../../ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
+- **Charter & Roadmap Anchors:** [CHARTER.md](CHARTER.md) · [ROADMAP.md](ROADMAP.md) · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
 
