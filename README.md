@@ -37,6 +37,10 @@ flowchart LR
 - **Multi-Format BYO Verification & Clean-Room Media Gate (`NES-ME-USA`):** Automatically detects and SHA-256 verifies `.nes` (`131,088` B, `SHA-256 = 79095355436222161cb3841ff9b5c7a572e77af11461935e433bd6e8dfd0f164`), headerless `.prg` (`131,072` B, `SHA-256 = f6d29afbd7ddad33672852232791a396695de2e77dccb83088a8d6b139d8c9cb`), `.zip`, and `.7z` dumps inside `data\rom\` (or sibling suite paths), and opens an interactive **Clean-Room Media Gate** (`Select Media...`, `Select .recomp Module...`, Drag & Drop, or `Launch Demo / Test Cart`) with persisted warning banners whenever `data\rom\` is empty or an archive fails validation.
 - **Clean-Root `< 2 MB` Launcher & `DualSetup8` Installer:** Ships a single-file launcher plus Online Setup, Offline Setup (with bundled `reEngine` + `reCart` and `--offline-bundle`), and Portable ZIP (`AllowAutoStart = false`), preserving `data\rom\`, settings, and saves across upgrades.
 
+<p align="center">
+  <img src="Dev/assets/media-gate.png" alt="Clean-Room Media Gate UI for IronFrame OuterFortress (Cart) 01" width="720" />
+</p>
+
 ## Getting Started
 
 ### Prerequisites

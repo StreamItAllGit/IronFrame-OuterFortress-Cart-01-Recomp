@@ -18,6 +18,7 @@ flowchart LR
 ## 2. Active In-Dev Milestone: `v0.2.0` — Multi-Scene Lockstep & `$0380` Audio DSP *(Aligned to `reCart v0.2.0–v0.3.0`)*
 
 - **Cornerstone Theme:** Achieve cycle-synchronized multi-scene parity and studio-clean Blip-buffer audio classification.
+- **Critical-Path Dependency:** `MG-301` is gated on `reCart v0.2.0` and `reCart v0.3.0` (`reCartOne` is currently at `v0.1.4`, targeting `0.2.0` next).
 - **Key Deliverables:**
   - [ ] Certify `5`-scene (`650`-frame) execution lockstep with zero mismatches under `reCart`'s cooperative scheduler and Tier 3 bring-up.
   - [ ] Classify `BANK_06` `$0380` `BGM`/`SFX` cues cleanly for host sliders and Sound Test jukebox.
