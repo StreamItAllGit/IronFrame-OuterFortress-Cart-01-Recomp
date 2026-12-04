@@ -47,5 +47,6 @@
   "updatedAtUtc": "2026-12-03T04:40:00Z",
   "projectRole": "product",
   "projectCluster": "reEngine & Recomp",
-  "requireCleanRoomCheckBeforePush": true
+  "requireCleanRoomCheckBeforePush": true,
+  "projectStage": "build"
 }
